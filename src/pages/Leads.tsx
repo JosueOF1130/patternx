@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ClockIcon, MagnifyingGlassIcon, MapPinIcon, PhoneIcon } from "@phosphor-icons/react";
+import ScriptButton from "../components/ScriptButton";
 import { useLeads } from "../hooks/useLeads";
 import { STATUS_LABEL, type LeadStatus } from "../data/mockLeads";
 
@@ -25,7 +26,10 @@ export default function Leads() {
 
   return (
     <>
-      <h1>Leads</h1>
+      <div className="page-head">
+        <h1>Leads</h1>
+        <ScriptButton />
+      </div>
 
       <label className="field">
         <MagnifyingGlassIcon size={20} aria-hidden="true" />

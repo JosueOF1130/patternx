@@ -26,17 +26,25 @@ export default function Signup() {
   }
 
   return (
-    <main className="auth">
-      <div className="surface auth__card">
-      <h1>Create account</h1>
-      <form className="auth__form" onSubmit={onSubmit}>
-        <input className="input" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <input className="input" type="password" placeholder="Password (6+ characters)" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
+  <main className="auth">
+    <div className="auth__stack">
+      <header className="card card--hero auth__hero">
+        <h1>Create account</h1>
+      </header>
+
+      <form className="surface auth__form" onSubmit={onSubmit}>
+        <input className="input" type="email" placeholder="Email" aria-label="Email"
+          value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input className="input" type="password" placeholder="Password (6+ characters)" aria-label="Password"
+          value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
         {error && <p role="alert" className="stat--warn">{error}</p>}
-        <button className="button" disabled={busy}>Create account</button>
+        <button className="button button--primary" disabled={busy}>Create account</button>
       </form>
-      <p>Already have an account? <Link to="/login">Log in</Link></p>
+
+      <div className="card card--link">
+        <p>Already have an account? <Link to="/login">Log in</Link></p>
+      </div>
     </div>
-    </main>
-  );
+  </main>
+);
 }

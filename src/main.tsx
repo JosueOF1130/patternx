@@ -4,7 +4,8 @@ import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext";
 import { applyInitialTheme } from "./hooks/useTheme";
 import App from "./App";
-import "./styles/bentobox.css";
+// import "./styles/softui.css";
+import "./styles/bento.css"; // new file
 
 applyInitialTheme();
 

@@ -542,3 +542,63 @@ a.board__row:hover { background: var(--bento-canvas); }
 .chart__plot { width: 100%; height: 14rem; }
 
 
+
+
+/* --- Script objections --- */
+.script__section { display: grid; gap: 0.75rem; }
+.script__reply { display: grid; gap: 0.25rem; }
+.script__label { font-size: 0.75rem; font-weight: 600; color: var(--bento-muted); }
+.script__text p { color: var(--bento-ink); }
+.script__reply p { color: var(--bento-ink); }
+.script__card .card { box-shadow: none; }
+
+
+
+/* --- Home --- */
+.grid--home { grid-auto-rows: minmax(120px, auto); }
+
+.greeting { font-size: 0.875rem; color: rgba(255, 255, 255, 0.85); }
+.card--hero h1 { font-size: 2rem; line-height: 1.1; }
+
+.reminders-block { display: grid; gap: 0.75rem; }
+.reminders__title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+.reminders {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.625rem;
+}
+.reminders li {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0.5rem;
+  align-items: start;
+  color: #FFFFFF;
+}
+.reminders svg { margin-top: 0.125rem; }
+
+/* Goal tiles */
+.goal__label { font-size: 0.875rem; color: var(--bento-muted); }
+.goal__value { font-size: 2rem; font-weight: 600; line-height: 1.1; }
+.goal__value small { font-size: 1rem; font-weight: 400; color: var(--bento-muted); }
+.card p.goal__value { color: var(--bento-ink); } /* .card p would otherwise mute it */
+
+/* Recharts bar: SVG fills come from tokens, so light and dark both work */
+.goal-bar { fill: var(--bento-green); }
+.goal-bar__track { fill: rgba(128, 128, 128, 0.2); }
+
+.goal-icons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.goal-icons svg { color: var(--bento-muted); }
+.goal-icons .is-done { color: var(--bento-green-text); }
+
+@media (max-width: 640px) {
+  .grid--home .card--hero { grid-row: auto; }
+  .grid--home .card--static { grid-column: 1 / -1; }
+}

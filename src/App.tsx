@@ -7,6 +7,7 @@ import Leads from "./pages/Leads";
 import LeadDetail from "./pages/LeadDetail";
 import Placeholder from "./pages/Placeholder";
 import Team from "./pages/Team";
+import Home from "./pages/Home";
 
 export default function App() {
   return (
@@ -18,7 +19,7 @@ export default function App() {
       {/* Signed-in only, inside the nav shell. Add new views here */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          <Route path="/dashboard" element={<Placeholder title="Dashboard" />} />
+          <Route path="/home" element={<Home />} />
           <Route path="/leads" element={<Leads />} />
           <Route path="/leads/:id" element={<LeadDetail />} />
           <Route path="/callbacks" element={<Placeholder title="Callbacks" />} />

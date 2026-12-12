@@ -7,7 +7,7 @@ const APP_NAME = "PatternX"; // TODO: rename
 
 // Add a tab here and a matching <Route> in App.tsx
 const TABS = [
-  { to: "/dashboard", label: "Dashboard", Icon: SquaresFourIcon },
+  { to: "/home", label: "Home", Icon: SquaresFourIcon },
   { to: "/leads", label: "Leads", Icon: AddressBookIcon },
   { to: "/callbacks", label: "Callbacks", Icon: PhoneCallIcon },
   { to: "/team", label: "Team", Icon: UsersThreeIcon },

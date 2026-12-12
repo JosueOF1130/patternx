@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, CheckCircleIcon, InfoIcon, NotePencilIcon, PhoneIcon } from "@phosphor-icons/react";
 import { useLead } from "../hooks/useLeads";
 import { STATUS_LABEL, type Lead, type LeadStatus } from "../data/mockLeads";
+// import ScriptButton from "../components/ScriptButton";
 
 const STATUSES = Object.keys(STATUS_LABEL) as LeadStatus[];
 const LISTS = ["Mobile Detailers", "Auto Repair", "Tint Shops", "Car Washes", "Body Shops", "Snow Removal"];
@@ -72,6 +73,7 @@ return (
         <a className="button" href={`tel:${draft.phone.replace(/\D/g, "")}`} aria-label={`Call ${saved.name}`}>
           <PhoneIcon size={18} weight="duotone" aria-hidden="true" />Call
         </a>
+        {/* <ScriptButton />  */}
       </header>
 
       <div className="card card--wide card--notice">

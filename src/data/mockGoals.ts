@@ -9,5 +9,5 @@ export const REMINDERS: string[] = [
 
 export const MOCK_GOALS = {
   team: { target: 10, closed: 6 },
-  personal: { target: 1, closed: 1},
+  personal: { target: 1, closed: 0},
 }

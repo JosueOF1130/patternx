@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ArrowLeftIcon, CheckCircleIcon, InfoIcon, NotePencilIcon, PhoneIcon } from "@phosphor-icons/react";
 import { useLead } from "../hooks/useLeads";
 import { STATUS_LABEL, type Lead, type LeadStatus } from "../data/mockLeads";
+import CallbackPicker from "../components/CallbackPicker";
 // import ScriptButton from "../components/ScriptButton";
 
 const STATUSES = Object.keys(STATUS_LABEL) as LeadStatus[];
@@ -33,6 +34,7 @@ function LeadForm({ initial }: { initial: Lead }) {
   const [draft, setDraft] = useState<Lead>(initial); // what the form currently shows
   const [noteText, setNoteText] = useState("");
   const [justSaved, setJustSaved] = useState(false);
+  const [callbackAt, setCallbackAt] = useState<string | null>(null);
   const dirty = !same(saved, draft);
 
   function update<K extends keyof Lead>(key: K, value: Lead[K]) {
@@ -119,21 +121,16 @@ return (
               <span className="form-field__label">State</span>
               <input className="input" value={draft.state} maxLength={2} onChange={(e) => update("state", e.target.value.toUpperCase())} />
             </label>
-            <label className="form-field">
+            <label className="form-field form-grid__full">
               <span className="form-field__label">List</span>
               <select className="input" value={draft.list} onChange={(e) => update("list", e.target.value)}>
                 {LISTS.map((l) => <option key={l}>{l}</option>)}
               </select>
             </label>
-            <label className="form-field">
-              <span className="form-field__label">Callback</span>
-              <input
-                className="input"
-                placeholder="Example: Tomorrow, 10:00 AM"
-                value={draft.callback ?? ""}
-                onChange={(e) => update("callback", e.target.value || undefined)}
+              <CallbackPicker
+                value={callbackAt}                 // string | null, your existing callback field
+                onChange={(iso) => setCallbackAt(iso)}
               />
-            </label>
           </div>
       </section>
 

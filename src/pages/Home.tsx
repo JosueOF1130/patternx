@@ -2,6 +2,7 @@ import { CheckIcon, TrophyIcon } from '@phosphor-icons/react'
 import { REMINDERS } from '../data/mockGoals'
 import { useGoals } from '../hooks/useGoals'
 import TeamGoalBar from '../components/TeamGoalBar'
+import UpcomingCalls from '../components/UpComingCalls'
 
 // Swap for however you get the signed-in user (same source as CURRENT_USER_ID)
 function useFirstName() {
@@ -15,6 +16,7 @@ export default function Home() {
   const personalDone = personal.closed >= personal.target
 
   return (
+    <>
     <ul className="grid grid--home">
       <li className="card card--hero">
         <div>
@@ -65,5 +67,7 @@ export default function Home() {
         {personalDone && <p className="stat--up">Goal reached</p>}
       </li>
     </ul>
+      <UpcomingCalls />
+    </>
   )
 }

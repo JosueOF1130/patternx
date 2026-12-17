@@ -8,6 +8,7 @@ import LeadDetail from "./pages/LeadDetail";
 import Placeholder from "./pages/Placeholder";
 import Team from "./pages/Team";
 import Home from "./pages/Home";
+import Account from "./pages/Account";
 
 export default function App() {
   return (
@@ -22,13 +23,13 @@ export default function App() {
           <Route path="/home" element={<Home />} />
           <Route path="/leads" element={<Leads />} />
           <Route path="/leads/:id" element={<LeadDetail />} />
-          <Route path="/callbacks" element={<Placeholder title="Callbacks" />} />
           <Route path="/team" element={<Team />} />
+          <Route path="/account" element={ <Account/>} />
           <Route path="/team/:memberId" element={<Team />} />
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/leads" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </Routes>
   );
 }

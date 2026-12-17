@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { AddressBookIcon, MoonIcon, PhoneCallIcon, SignOutIcon, SquaresFourIcon, SunIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { AddressBookIcon, MoonIcon, UserCircleIcon, SignOutIcon, SquaresFourIcon, SunIcon, UsersThreeIcon, HouseLineIcon } from "@phosphor-icons/react";
 import { useAuth } from "../auth/AuthContext";
 import { useTheme } from "../hooks/useTheme";
 
@@ -7,10 +7,10 @@ const APP_NAME = "PatternX"; // TODO: rename
 
 // Add a tab here and a matching <Route> in App.tsx
 const TABS = [
-  { to: "/home", label: "Home", Icon: SquaresFourIcon },
+  { to: "/home", label: "Home", Icon: HouseLineIcon },
   { to: "/leads", label: "Leads", Icon: AddressBookIcon },
-  { to: "/callbacks", label: "Callbacks", Icon: PhoneCallIcon },
   { to: "/team", label: "Team", Icon: UsersThreeIcon },
+  { to: "/account", label: "Account", Icon: UserCircleIcon },
 ];
 
 export default function AppShell() {

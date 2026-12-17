@@ -135,9 +135,11 @@ function Leaderboard({ rows, activeId, linkRows }: { rows: LeaderRow[]; activeId
   );
 }
 
+
 function CallsChart({ stats, youLabel }: { stats: MemberStats; youLabel: string }) {
   const data = stats.daily.map((d) => ({ day: String(d.day), you: d.calls, avg: stats.teamAvgDaily }));
   const summary = `Calls per day for ${youLabel}: ${stats.daily.map((d) => d.calls).join(", ")}. Team average is ${stats.teamAvgDaily} per day.`;
+  const tick = { fill: "var(--bento-color-text-muted)", fontSize: 12 };
 
   return (
     <figure className="chart">
@@ -151,19 +153,22 @@ function CallsChart({ stats, youLabel }: { stats: MemberStats; youLabel: string 
           <AreaChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
             <defs>
               <linearGradient id="callsFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--bento-ink)" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="var(--bento-ink)" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--bento-color-text)" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="var(--bento-color-text)" stopOpacity={0} />
               </linearGradient>
             </defs>
 
             <CartesianGrid vertical={false} stroke="rgba(128,128,128,0.25)" />
-            <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "var(--bento-muted)", fontSize: 12 }} />
-            <YAxis width={32} tickLine={false} axisLine={false} tick={{ fill: "var(--bento-muted)", fontSize: 12 }} />
+            <XAxis dataKey="day" tickLine={false} axisLine={false} tick={tick} />
+            <YAxis width={32} tickLine={false} axisLine={false} tick={tick} />
             <Tooltip
               cursor={{ stroke: "rgba(128,128,128,0.4)" }}
               contentStyle={{
-                background: "var(--bento-card)", color: "var(--bento-ink)",
-                border: "1px solid var(--bento-border)", borderRadius: 12, boxShadow: "var(--bento-shadow-lift)",
+                background: "var(--bento-color-surface)",
+                color: "var(--bento-color-text)",
+                border: "1px solid var(--bento-color-border)",
+                borderRadius: 12,
+                boxShadow: "var(--bento-shadow-default-raised)",
               }}
               labelFormatter={(d) => `Day ${d}`}
               formatter={(v, name) => [v, name === "you" ? youLabel : "Team average"]}
@@ -171,15 +176,15 @@ function CallsChart({ stats, youLabel }: { stats: MemberStats; youLabel: string 
 
             <Area
               type="monotone" dataKey="you"
-              stroke="var(--bento-ink)" strokeWidth={3} strokeLinecap="round"
+              stroke="var(--bento-color-text)" strokeWidth={3} strokeLinecap="round"
               fill="url(#callsFill)"
-              dot={{ r: 4, fill: "var(--bento-card)", stroke: "var(--bento-ink)", strokeWidth: 2 }}
+              dot={{ r: 4, fill: "var(--bento-color-surface)", stroke: "var(--bento-color-text)", strokeWidth: 2 }}
               activeDot={{ r: 6 }}
               isAnimationActive={false}
             />
             <Line
               type="monotone" dataKey="avg"
-              stroke="var(--bento-blue)" strokeWidth={3} strokeLinecap="round"
+              stroke="var(--bento-color-secondary)" strokeWidth={3} strokeLinecap="round"
               dot={false} activeDot={{ r: 5 }}
               isAnimationActive={false}
             />

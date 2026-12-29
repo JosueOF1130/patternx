@@ -1,10 +1,9 @@
 import { useState, type SyntheticEvent } from "react";
 import { Link, useParams } from "react-router-dom";
-import { ArrowLeftIcon, CheckCircleIcon, InfoIcon, NotePencilIcon, PhoneIcon } from "@phosphor-icons/react";
-import { useLead } from "../hooks/useLeads";
-import { STATUS_LABEL, type Lead, type LeadStatus } from "../data/mockLeads";
+import { ArrowLeftIcon, CheckCircleIcon, NotePencilIcon, PhoneIcon } from "@phosphor-icons/react";
+import { saveLead, useLead } from "../hooks/useLeads";
+import { STATUS_LABEL, type Lead, type LeadStatus } from "../data/leads";
 import CallbackPicker from "../components/CallbackPicker";
-// import ScriptButton from "../components/ScriptButton";
 
 const STATUSES = Object.keys(STATUS_LABEL) as LeadStatus[];
 const LISTS = ["Mobile Detailers", "Auto Repair", "Tint Shops", "Car Washes", "Body Shops", "Snow Removal"];
@@ -14,27 +13,29 @@ export default function LeadDetail() {
   const { id } = useParams();
   const lead = useLead(id);
 
+  if (lead === null) return <p>Loading…</p>;
   if (!lead) {
     return (
       <>
         <Link to="/leads" className="back"><ArrowLeftIcon size={20} aria-hidden="true" />Leads</Link>
-        <div className="grid">
-          <div className="card card--full">
+        <div className="stack">
+          <div className="panel">
             <p>That lead doesn't exist. Go back to the list and pick another.</p>
           </div>
         </div>
       </>
     );
 }
-  return <LeadForm initial={lead} />;
+  return <LeadForm key={lead.id} initial={lead} />;
 }
 
 function LeadForm({ initial }: { initial: Lead }) {
-  const [saved, setSaved] = useState<Lead>(initial); // what "Save" last committed (local only)
+  const [saved, setSaved] = useState<Lead>(initial); // last saved version
   const [draft, setDraft] = useState<Lead>(initial); // what the form currently shows
   const [noteText, setNoteText] = useState("");
   const [justSaved, setJustSaved] = useState(false);
-  const [callbackAt, setCallbackAt] = useState<string | null>(null);
+  const [resets, setResets] = useState(0); // remounts the picker on discard
+  const [error, setError] = useState("");
   const dirty = !same(saved, draft);
 
   function update<K extends keyof Lead>(key: K, value: Lead[K]) {
@@ -42,48 +43,47 @@ function LeadForm({ initial }: { initial: Lead }) {
     setJustSaved(false);
   }
 
-  function onSave(e: SyntheticEvent<HTMLFormElement>) {
+  async function onSave(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    // TODO(firestore): updateDoc(doc(db, "leads", draft.id), { ...draft })
-    setSaved(draft);
-    setJustSaved(true);
+    setError("");
+    try {
+      await saveLead(draft, saved.status);
+      setSaved(draft);
+      setJustSaved(true);
+    } catch {
+      setError("Couldn't save. Try again.");
+    }
   }
 
   function onDiscard() {
     setDraft(saved);
+    setResets((n) => n + 1);
     setJustSaved(false);
   }
 
   function addNote() {
     const text = noteText.trim();
     if (!text) return;
-    update("notes", [{ text, at: "Just now" }, ...(draft.notes ?? [])]);
+    update("notes", [{ text, at: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }) }, ...(draft.notes ?? [])]);
     setNoteText("");
   }
 
-  // inside LeadForm(), replace the return
 return (
-  <>
+  <div className="page">
     <Link to="/leads" className="back"><ArrowLeftIcon size={20} aria-hidden="true" />Leads</Link>
 
-    <form className="grid grid--detail" onSubmit={onSave}>
-      <header className="card card--hero">
-        <div className="detail-hero__title">
+    <form className="stack" onSubmit={onSave}>
+      <header className="page-title">
+        <div className="page-title">
           <h1>{saved.name || "Untitled lead"}</h1>
           <span className={`badge badge--${draft.status}`}>{STATUS_LABEL[draft.status]}</span>
         </div>
         <a className="button" href={`tel:${draft.phone.replace(/\D/g, "")}`} aria-label={`Call ${saved.name}`}>
           <PhoneIcon size={18} weight="duotone" aria-hidden="true" />Call
         </a>
-        {/* <ScriptButton />  */}
       </header>
 
-      <div className="card card--wide card--notice">
-        <InfoIcon  size={20} aria-hidden="true" />
-        <p>Demo mode: edits stay on this page and reset when you leave it.</p>
-      </div>
-
-      <section className="card card--wide card--stack">
+      <section className="panel">
         <h2>Status</h2>
         <div className="segmented" role="group" aria-label="Lead status">
           {STATUSES.map((s) => (
@@ -94,10 +94,10 @@ return (
         </div>
       </section>
 
-      <section className="card card--wide card--stack">
+      <section className="panel">
         <h2>Details</h2>
-          <div className="form-grid">
-            <label className="form-field form-grid__full">
+          <div className="fields">
+            <label className="form-field fields__full">
               <span className="form-field__label">Business name</span>
               <input className="input" value={draft.name} onChange={(e) => update("name", e.target.value)} />
             </label>
@@ -109,7 +109,7 @@ return (
               <span className="form-field__label">Phone</span>
               <input className="input" type="tel" value={draft.phone} onChange={(e) => update("phone", e.target.value)} />
             </label>
-            <label className="form-field form-grid__full">
+            <label className="form-field fields__full">
               <span className="form-field__label">Email</span>
               <input className="input" type="email" value={draft.email ?? ""} onChange={(e) => update("email", e.target.value)} />
             </label>
@@ -121,20 +121,21 @@ return (
               <span className="form-field__label">State</span>
               <input className="input" value={draft.state} maxLength={2} onChange={(e) => update("state", e.target.value.toUpperCase())} />
             </label>
-            <label className="form-field form-grid__full">
+            <label className="form-field fields__full">
               <span className="form-field__label">List</span>
               <select className="input" value={draft.list} onChange={(e) => update("list", e.target.value)}>
                 {LISTS.map((l) => <option key={l}>{l}</option>)}
               </select>
             </label>
               <CallbackPicker
-                value={callbackAt}                 // string | null, your existing callback field
-                onChange={(iso) => setCallbackAt(iso)}
+                key={resets}
+                value={draft.callback || null}
+                onChange={(iso) => update("callback", iso ?? "")}
               />
           </div>
       </section>
 
-      <section className="card card--wide card--stack">
+      <section className="panel">
         <h2>Notes</h2>
         <label className="form-field">
           <span className="form-field__label">New note</span>
@@ -146,11 +147,11 @@ return (
           </button>
         </div>
         {(draft.notes ?? []).length === 0 ? (
-          <p className="well">No notes yet. Add one after your next call.</p>
+          <p className="empty">No notes yet. Add one after your next call.</p>
         ) : (
-          <ul className="well note-list">
+          <ul className="rows">
             {(draft.notes ?? []).map((n, i) => (
-              <li key={i} className="note">
+              <li key={i} className="row">
                 <span>{n.text}</span>
                 <span className="muted">{n.at}</span>
               </li>
@@ -159,15 +160,15 @@ return (
         )}
       </section>
 
-      <div className="card card--full actions">
+      <div className="panel actions">
         <button className="button button--primary" type="submit" disabled={!dirty}>Save changes</button>
         <button className="button button--secondary" type="button" onClick={onDiscard} disabled={!dirty}>Discard changes</button>
+        {error && <p role="alert" className="form-error">{error}</p>}
         <p role="status" className="notice stat--up">
-          {justSaved && (<><CheckCircleIcon size={20} weight="duotone" aria-hidden="true" />Saved for this visit only.</>)}
+          {justSaved && (<><CheckCircleIcon size={20} weight="duotone" aria-hidden="true" />Saved.</>)}
         </p>
       </div>
     </form>
-  </>
+  </div>
 );
 }
-

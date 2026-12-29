@@ -1,48 +1,52 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { onAuthStateChanged, signInWithEmailAndPassword, signOut as fbSignOut, type User } from "firebase/auth";
+import { doc, onSnapshot } from "firebase/firestore";
+import { auth, db } from "../db/Firebase";
 
-// Keep this shape the same when you swap in Firebase, so no view has to change.
-export type AppUser = { uid: string; email: string };
+export type Profile = { name: string; email: string; role: "admin" | "rep" };
 
 type AuthState = {
-  user: AppUser | null;
-  loading: boolean; // true until we know if someone is signed in
+  user: User | null;
+  profile: Profile | null;
+  loading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  isAdmin?: boolean; // TODO: read from the profile doc's role field
 };
 
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AppUser | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // TODO(firebase): replace with onAuthStateChanged(auth, (fbUser) => {
-    //   setUser(fbUser ? { uid: fbUser.uid, email: fbUser.email! } : null);
-    //   setLoading(false);
-    // }) and return its unsubscribe.
-    setLoading(false);
+    let stopProfile = () => {};
+    const stopAuth = onAuthStateChanged(auth, (next) => {
+      stopProfile();
+      setUser(next);
+      setProfile(null);
+      setLoading(!!next);
+      if (!next) return;
+      stopProfile = onSnapshot(
+        doc(db, "users", next.uid),
+        (snap) => {
+          setProfile((snap.data() as Profile | undefined) ?? null);
+          setLoading(false);
+        },
+        () => setLoading(false),
+      );
+    });
+    return () => { stopAuth(); stopProfile(); };
   }, []);
 
-  // TODO(firebase): signInWithEmailAndPassword(auth, email, password)
-  async function signIn(email: string, _password: string) {
-    setUser({ uid: "mock-uid", email });
+  async function signIn(email: string, password: string) {
+    await signInWithEmailAndPassword(auth, email, password);
   }
-
-  // TODO(firebase): createUserWithEmailAndPassword(auth, email, password)
-  async function signUp(email: string, _password: string) {
-    setUser({ uid: "mock-uid", email });
-  }
-
-  // TODO(firebase): firebaseSignOut(auth)
-  async function signOut() {
-    setUser(null);
-  }
+  const signOut = () => fbSignOut(auth);
 
   return (
-    <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
+    <AuthContext.Provider value={{ user, profile, loading, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

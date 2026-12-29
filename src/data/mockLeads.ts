@@ -13,6 +13,13 @@ export type Lead = {
   contact?: string;
   email?: string;
   notes?: { text: string; at: string }[];
+  websiteStatus?: WebsiteStatus;
+  category?: string;
+  rating?: number;
+  reviews?: number;
+  address?: string;
+  zip?: string;
+  assignedTo?: string | null;
 };
 
 export const STATUS_LABEL: Record<LeadStatus, string> = {
@@ -21,6 +28,16 @@ export const STATUS_LABEL: Record<LeadStatus, string> = {
   info: "Info requested",
   won: "Won",
   lost: "Lost",
+};
+
+export type WebsiteStatus = "none" | "unclear" | "template" | "unchecked" | "has";
+
+export const WEBSITE_LABEL: Record<WebsiteStatus, string> = {
+  none: "None found",
+  unclear: "Unclear - confirm on call",
+  template: "Template site only",
+  unchecked: "Not checked yet",
+  has: "Has website",
 };
 
 export const mockLeads: Lead[] = [

@@ -1,9 +1,19 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
-// Wrap every signed-in view with this. Add role checks here later (admin vs rep).
 export default function ProtectedRoute() {
-  const { user, loading } = useAuth();
+  const { user, profile, loading, signOut } = useAuth();
   if (loading) return <p>Loading…</p>;
-  return user ? <Outlet /> : <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (!profile) {
+    return (
+      <main className="auth">
+        <div className="page auth__stack">
+          <p>This account doesn't have access. Ask your admin.</p>
+          <button className="button" onClick={signOut}>Log out</button>
+        </div>
+      </main>
+    );
+  }
+  return <Outlet />;
 }

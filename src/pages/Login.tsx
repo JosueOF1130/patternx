@@ -1,4 +1,3 @@
-
 import { useState, type SyntheticEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
@@ -19,7 +18,7 @@ export default function Login() {
 
     try {
       await signIn(email, password);
-      navigate("/leads");
+      navigate("/home");
     } catch {
       setError("Email or password is incorrect.");
     } finally {
@@ -29,14 +28,14 @@ export default function Login() {
 
   return (
     <main className="auth">
-      <div className="auth__stack">
-        <header className="card card--hero auth__hero">
-          <p className="auth__eyebrow">PatternNX</p>
+      <div className="page auth__stack">
+        <header className="page-title">
+          <p>PatternX</p>
           <h1>Welcome back</h1>
           <p>Sign in to access your dashboard.</p>
         </header>
 
-        <form className="surface auth__form" onSubmit={onSubmit}>
+        <form className="panel" onSubmit={onSubmit}>
           <div className="form-field">
             <label className="form-field__label" htmlFor="email">
               Email address
@@ -76,7 +75,7 @@ export default function Login() {
           )}
 
           <button
-            className="button button--primary auth__submit"
+            className="button button--primary"
             type="submit"
             disabled={busy}
           >

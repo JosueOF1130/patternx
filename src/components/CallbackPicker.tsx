@@ -49,10 +49,10 @@ export default function CallbackPicker({ value, onChange, label = 'Callback' }: 
   const missingDay = Boolean(!day && time)
 
   return (
-    <fieldset className="form-field form-grid__full">
+    <fieldset className="form-field fields__full">
       <legend className="form-field__label">{label}</legend>
 
-      <div className="form-grid">
+      <div className="fields">
         <label className="form-field">
           <span className="form-field__label">Day</span>
           <input

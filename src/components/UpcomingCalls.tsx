@@ -1,49 +1,36 @@
 import { Link } from "react-router-dom";
 import { PhoneIcon } from "@phosphor-icons/react";
-import { mockLeads, type Lead } from "../data/mockLeads"; // adjust path
-
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-
-// Reads "Today, 3:30 PM", "Tomorrow, 10:00 AM" or "Friday, 11:00 AM"
-function parseCallback(text: string) {
-  const [day, time] = text.split(", ");
-  const match = time?.match(/(\d+):(\d+) (AM|PM)/);
-  if (!match) return null;
-
-  const date = new Date();
-  let offset = 0;
-  if (day === "Tomorrow") offset = 1;
-  else if (day !== "Today") {
-    const target = DAYS.indexOf(day);
-    if (target < 0) return null;
-    offset = (target - date.getDay() + 7) % 7 || 7;
-  }
-  date.setDate(date.getDate() + offset);
-  date.setHours((Number(match[1]) % 12) + (match[3] === "PM" ? 12 : 0), Number(match[2]), 0, 0);
-  return { date, offset, time };
-}
+import { useLeads } from "../hooks/useLeads";
+import type { Lead } from "../data/leads";
 
 type Call = { lead: Lead; date: Date; offset: number; time: string };
 
-function getCalls(): Call[] {
-  return mockLeads
-    .filter((lead) => lead.status !== "won" && lead.status !== "lost")
-    .flatMap((lead) => {
-      const parsed = lead.callback ? parseCallback(lead.callback) : null;
-      return parsed ? [{ lead, ...parsed }] : [];
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+// Open leads with a callback in the next 7 days, plus overdue ones
+function getCalls(leads: Lead[]): Call[] {
+  const today = startOfDay(new Date());
+  return leads
+    .filter((l) => l.callback && l.status !== "won" && l.status !== "lost")
+    .map((lead) => {
+      const date = new Date(lead.callback!);
+      const offset = Math.round((startOfDay(date) - today) / 86_400_000);
+      const time = date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+      return { lead, date, offset, time };
     })
+    .filter((c) => c.offset <= 6)
     .sort((a, b) => a.date.getTime() - b.date.getTime());
 }
 
 function CallRow({ call }: { call: Call }) {
   const { lead, date, offset, time } = call;
-  const missed = offset === 0 && date < new Date();
+  const missed = date < new Date();
   return (
-    <li className="call">
-      <div className="call__who">
+    <li className="row">
+      <div className="row__text">
         <Link to={`/leads/${lead.id}`}><strong>{lead.name}</strong></Link>
-        <span className={missed ? "call__time stat--warn" : "call__time muted"}>
-          {offset > 0 && `${date.toLocaleDateString("en-US", { weekday: "short" })} `}
+        <span className={missed ? "small stat--warn" : "small muted"}>
+          {offset !== 0 && `${date.toLocaleDateString("en-US", { weekday: "short" })} `}
           {time}{missed && " · Missed"} · {lead.contact}
         </span>
       </div>
@@ -56,30 +43,31 @@ function CallRow({ call }: { call: Call }) {
 }
 
 export default function UpcomingCalls() {
-  const calls = getCalls();
-  const today = calls.filter((c) => c.offset === 0);
+  const { leads } = useLeads();
+  const calls = getCalls(leads);
+  const today = calls.filter((c) => c.offset <= 0);
   const week = calls.filter((c) => c.offset > 0);
-  const newCount = mockLeads.filter((l) => l.status === "new").length;
+  const newCount = leads.filter((l) => l.status === "new").length;
 
   return (
-    <section className="grid grid--home" aria-label="Upcoming calls">
-      <article className="card card--wide call-card--today">
+    <section className="stack" aria-label="Upcoming calls">
+      <article className="panel">
         <h2>Today’s calls</h2>
         {today.length
-          ? <ul className="call-list">{today.map((c) => <CallRow key={c.lead.id} call={c} />)}</ul>
+          ? <ul className="rows">{today.map((c) => <CallRow key={c.lead.id} call={c} />)}</ul>
           : <p>No calls scheduled today.</p>}
       </article>
 
-      <article className="card card--wide card--link card--purple">
-        <p className="goal__label ">New, not called</p>
-        <p className="goal__value">{newCount}</p>
+      <article className="panel">
+        <p className="small">New, not called</p>
+        <p className="goal-value">{newCount}</p>
         <Link to="/leads">View leads</Link>
       </article>
 
-      <article className="card card--wide">
+      <article className="panel">
         <h2>Rest of the week</h2>
         {week.length
-          ? <ul className="call-list">{week.map((c) => <CallRow key={c.lead.id} call={c} />)}</ul>
+          ? <ul className="rows">{week.map((c) => <CallRow key={c.lead.id} call={c} />)}</ul>
           : <p>Nothing else scheduled.</p>}
       </article>
     </section>

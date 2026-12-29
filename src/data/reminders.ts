@@ -6,8 +6,3 @@ export const REMINDERS: string[] = [
   'Always lock in a specific follow-up day and time.',
   'Log every call: answered, voicemail, interested, not interested, do not call.',
 ]
-
-export const MOCK_GOALS = {
-  team: { target: 10, closed: 6 },
-  personal: { target: 1, closed: 0},
-}

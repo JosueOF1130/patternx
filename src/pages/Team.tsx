@@ -1,24 +1,23 @@
 import { useState, type CSSProperties } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { useLeaderboard, useMemberStats } from "../hooks/useTeam";
-import {
-  CURRENT_USER_ID, PERIOD_LABEL, ROLE_LABEL,
-  type LeaderRow, type MemberStats, type Period,
-} from "../data/mockTeam";
+import { PERIOD_LABEL, ROLE_LABEL, type LeaderRow, type MemberStats, type Period } from "../data/team";
+import { useAuth } from "../auth/AuthContext";
+import { useIsAdmin } from "../auth/AdminOnly";
+import AddMemberButton from "../components/AddMemberButton";
 
 import { Area, AreaChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import "../styles/bento.css";
 
 const PERIODS: Period[] = ["today", "week", "month"];
 const first = (name: string) => name.split(" ")[0] ?? name;
 const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
-
-
-
 export default function Team() {
-  const isAdmin = false as boolean; // TODO: read the role from the profile doc once the database exists
+  const isAdmin = useIsAdmin();
+  const uid = useAuth().user!.uid;
   const { memberId } = useParams();
-  const targetId = memberId ?? CURRENT_USER_ID;
+  const targetId = memberId ?? uid;
   const [period, setPeriod] = useState<Period>("month");
 
   const stats = useMemberStats(targetId, period);
@@ -26,6 +25,7 @@ export default function Team() {
 
   // hooks first, then guards
   if (memberId && !isAdmin) return <Navigate to="/team" replace />;
+  if (stats === null) return <p>Loading…</p>;
   if (!stats) {
     return (
       <>
@@ -35,19 +35,22 @@ export default function Team() {
     );
   }
 
-  const isYou = targetId === CURRENT_USER_ID;
+  const isYou = targetId === uid;
   const who = isYou ? "Your" : `${first(stats.name)}'s`;
   const ahead = stats.rank > 1 ? board[stats.rank - 2] : undefined;
-  const gap = ahead
-    ? `${ahead.calls - stats.calls + 1} calls to pass ${first(ahead.name)}`
-    : isYou ? "You're in the lead" : `${first(stats.name)} is in the lead`;
+  const gap = !board[0]?.calls
+    ? "No calls logged yet"
+    : ahead
+      ? `${ahead.calls - stats.calls + 1} calls to pass ${first(ahead.name)}`
+      : isYou ? "You're in the lead" : `${first(stats.name)} is in the lead`;
 
   return (
-    <>
+    <div className="bento">
       {memberId && <Link to="/team" className="back">Team</Link>}
 
       <div className="page-head">
         <h1>{isYou ? "Team" : stats.name}</h1>
+        {isAdmin && !memberId && <AddMemberButton />}
         <div className="segmented" role="group" aria-label="Period">
           {PERIODS.map((p) => (
             <button key={p} type="button" className="chip" aria-pressed={period === p} onClick={() => setPeriod(p)}>
@@ -95,11 +98,12 @@ export default function Team() {
           <Leaderboard rows={board} activeId={targetId} linkRows={isAdmin} />
         </section>
       </div>
-    </>
+    </div>
   );
 }
 
 function Leaderboard({ rows, activeId, linkRows }: { rows: LeaderRow[]; activeId: string; linkRows: boolean }) {
+  const uid = useAuth().user?.uid;
   const top = rows[0]?.calls || 1; // avoid dividing by 0 when everyone has 0 calls
 
   return (
@@ -114,7 +118,7 @@ function Leaderboard({ rows, activeId, linkRows }: { rows: LeaderRow[]; activeId
             <span className="avatar" aria-hidden="true">{initials(row.name)}</span>
             <span className="board__who">
               <span className="board__name">
-                {row.name}{row.id === CURRENT_USER_ID && " (You)"}
+                {row.name}{row.id === uid && " (You)"}
                 {row.role !== "rep" && <span className="badge badge--role">{ROLE_LABEL[row.role]}</span>}
               </span>
               <span className="board__sub">{row.conversations} conversations · {row.perWorkday} per workday</span>
@@ -135,11 +139,10 @@ function Leaderboard({ rows, activeId, linkRows }: { rows: LeaderRow[]; activeId
   );
 }
 
-
 function CallsChart({ stats, youLabel }: { stats: MemberStats; youLabel: string }) {
   const data = stats.daily.map((d) => ({ day: String(d.day), you: d.calls, avg: stats.teamAvgDaily }));
   const summary = `Calls per day for ${youLabel}: ${stats.daily.map((d) => d.calls).join(", ")}. Team average is ${stats.teamAvgDaily} per day.`;
-  const tick = { fill: "var(--bento-color-text-muted)", fontSize: 12 };
+  const tick = { fill: "var(--color-text-muted)", fontSize: 12 };
 
   return (
     <figure className="chart">
@@ -151,24 +154,17 @@ function CallsChart({ stats, youLabel }: { stats: MemberStats; youLabel: string 
       <div className="chart__plot" role="img" aria-label={summary}>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 12, right: 12, bottom: 0, left: 0 }}>
-            <defs>
-              <linearGradient id="callsFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--bento-color-text)" stopOpacity={0.22} />
-                <stop offset="100%" stopColor="var(--bento-color-text)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-
             <CartesianGrid vertical={false} stroke="rgba(128,128,128,0.25)" />
             <XAxis dataKey="day" tickLine={false} axisLine={false} tick={tick} />
             <YAxis width={32} tickLine={false} axisLine={false} tick={tick} />
             <Tooltip
               cursor={{ stroke: "rgba(128,128,128,0.4)" }}
               contentStyle={{
-                background: "var(--bento-color-surface)",
-                color: "var(--bento-color-text)",
-                border: "1px solid var(--bento-color-border)",
+                background: "var(--color-surface)",
+                color: "var(--color-text)",
+                border: "1px solid var(--color-border)",
                 borderRadius: 12,
-                boxShadow: "var(--bento-shadow-default-raised)",
+                boxShadow: "var(--shadow-default-raised)",
               }}
               labelFormatter={(d) => `Day ${d}`}
               formatter={(v, name) => [v, name === "you" ? youLabel : "Team average"]}
@@ -176,15 +172,15 @@ function CallsChart({ stats, youLabel }: { stats: MemberStats; youLabel: string 
 
             <Area
               type="monotone" dataKey="you"
-              stroke="var(--bento-color-text)" strokeWidth={3} strokeLinecap="round"
-              fill="url(#callsFill)"
-              dot={{ r: 4, fill: "var(--bento-color-surface)", stroke: "var(--bento-color-text)", strokeWidth: 2 }}
+              stroke="var(--color-text)" strokeWidth={3} strokeLinecap="round"
+              fill="var(--color-text)" fillOpacity={0.08}
+              dot={{ r: 4, fill: "var(--color-surface)", stroke: "var(--color-text)", strokeWidth: 2 }}
               activeDot={{ r: 6 }}
               isAnimationActive={false}
             />
             <Line
               type="monotone" dataKey="avg"
-              stroke="var(--bento-color-secondary)" strokeWidth={3} strokeLinecap="round"
+              stroke="var(--color-secondary)" strokeWidth={3} strokeLinecap="round"
               dot={false} activeDot={{ r: 5 }}
               isAnimationActive={false}
             />

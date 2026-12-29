@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 import { CameraIcon, KeyIcon, MoonIcon, SignOutIcon, SunIcon } from "@phosphor-icons/react";
 
 // Dummy data: swap for the real user once the database is connected
@@ -23,6 +24,7 @@ async function shrink(file: File) {
 
 export default function Account() {
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [name, setName] = useState(() => localStorage.getItem("name") ?? DUMMY_USER.name);
   const [draft, setDraft] = useState(name);
   const [photo, setPhoto] = useState(() => localStorage.getItem("photo") ?? "");
@@ -59,8 +61,8 @@ export default function Account() {
   }
 
   return (
-    <div className="account">
-      <section className="card">
+    <div className="page">
+      <section className="panel">
         <div className="profile">
           {photo
             ? <img className="avatar avatar--lg" src={photo} alt="Your profile" />
@@ -78,7 +80,7 @@ export default function Account() {
         <p>Member since {DUMMY_USER.joined}</p>
         {message && <p role="status">{message}</p>}
       </section>
-      <section className="card settings">
+      <section className="panel settings">
   <form className="settings__group" onSubmit={saveName}>
     <h2>Your name</h2>
     <input className="input" aria-label="Name" value={draft}
@@ -96,7 +98,7 @@ export default function Account() {
       onClick={() => setMessage("Password reset will work once the database is connected.")}>
       <KeyIcon aria-hidden /> Reset password
     </button>
-    <button type="button" className="button" onClick={() => navigate("/login")}>
+    <button type="button" className="button" onClick={async () => { await signOut(); navigate("/login"); }}>
       <SignOutIcon aria-hidden /> Log out
     </button>
   </div>

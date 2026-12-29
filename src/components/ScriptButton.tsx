@@ -46,7 +46,7 @@ export default function ScriptButton({ repName, businessName }: Props) {
         aria-labelledby="script-title"
         onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
       >
-        <div className="card script__card">
+        <div className="script__card">
           <div className="script__head">
             <div>
               <h2 id="script-title">Call script</h2>
@@ -92,7 +92,7 @@ export default function ScriptButton({ repName, businessName }: Props) {
               ))}
             </div>
             {selected && (
-              <div className="well script__reply" aria-live="polite">
+              <div className="empty script__reply" aria-live="polite">
                 <span className="script__label">Say this</span>
                 <p><Segments parts={selected.reply} values={values} /></p>
               </div>

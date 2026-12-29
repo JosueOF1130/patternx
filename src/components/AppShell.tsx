@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { AddressBookIcon, MoonIcon, UserCircleIcon, SignOutIcon, SquaresFourIcon, SunIcon, UsersThreeIcon, HouseLineIcon } from "@phosphor-icons/react";
+import { AddressBookIcon, MoonIcon, UserCircleIcon, SignOutIcon, SunIcon, UsersThreeIcon, HouseLineIcon } from "@phosphor-icons/react";
 import { useAuth } from "../auth/AuthContext";
 import { useTheme } from "../hooks/useTheme";
 

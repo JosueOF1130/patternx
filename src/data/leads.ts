@@ -1,4 +1,4 @@
-export type LeadStatus = "new" | "contacted" | "info" | "won" | "lost";
+export type LeadStatus = "new" | "contacted" | "info" | "won" | "lost" | "noanswer";
 export type WebsiteStatus = "none" | "unclear" | "template" | "unchecked" | "has";
 
 export type Lead = {
@@ -23,7 +23,7 @@ export type Lead = {
 };
 
 export const STATUS_LABEL: Record<LeadStatus, string> = {
-  new: "New", contacted: "Contacted", info: "Info requested", won: "Won", lost: "Lost",
+  new: "New", contacted: "Contacted", info: "Info requested", won: "Won", lost: "Lost", noanswer: "No answer",
 };
 
 export const WEBSITE_LABEL: Record<WebsiteStatus, string> = {

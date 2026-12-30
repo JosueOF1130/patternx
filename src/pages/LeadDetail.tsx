@@ -4,12 +4,20 @@ import { ArrowLeftIcon, CheckCircleIcon, NotePencilIcon, PhoneIcon } from "@phos
 import { saveLead, useLead } from "../hooks/useLeads";
 import { STATUS_LABEL, type Lead, type LeadStatus } from "../data/leads";
 import CallbackPicker from "../components/CallbackPicker";
+import { logCall, removeCall } from "../hooks/useTeam";
+import { useAuth } from "../auth/AuthContext";
+import { useIsAdmin } from "../auth/AdminOnly";
+
+
 
 const STATUSES = Object.keys(STATUS_LABEL) as LeadStatus[];
+const NOT_TALKED: LeadStatus[] = ["new", "noanswer"];
 const LISTS = ["Mobile Detailers", "Auto Repair", "Tint Shops", "Car Washes", "Body Shops", "Snow Removal"];
 const same = (a: Lead, b: Lead) => JSON.stringify(a) === JSON.stringify(b);
 
 export default function LeadDetail() {
+
+  
   const { id } = useParams();
   const lead = useLead(id);
 
@@ -29,7 +37,10 @@ export default function LeadDetail() {
   return <LeadForm key={lead.id} initial={lead} />;
 }
 
+
 function LeadForm({ initial }: { initial: Lead }) {
+  const { user } = useAuth();
+const isAdmin = useIsAdmin();
   const [saved, setSaved] = useState<Lead>(initial); // last saved version
   const [draft, setDraft] = useState<Lead>(initial); // what the form currently shows
   const [noteText, setNoteText] = useState("");
@@ -50,6 +61,15 @@ function LeadForm({ initial }: { initial: Lead }) {
       await saveLead(draft, saved.status);
       setSaved(draft);
       setJustSaved(true);
+      
+const wasTalked = !NOT_TALKED.includes(saved.status);
+const isTalked = !NOT_TALKED.includes(draft.status);
+
+if (!isAdmin && wasTalked !== isTalked) {
+  (isTalked ? logCall(user!.uid, draft.id, true) : removeCall(user!.uid, draft.id))
+    .catch(() => setError("Saved, but the call count couldn't be updated."));
+}
+
     } catch {
       setError("Couldn't save. Try again.");
     }

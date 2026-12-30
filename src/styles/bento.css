@@ -52,7 +52,7 @@
   .tile.card p, .badge--won { color: #1D1D1F; }
   .tile--lost, .tile--lost[aria-pressed="true"] { background: var(--color-lost); color: #FFF; }
   .tile--won.card[aria-pressed="true"], .tile--lost.card[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--color-text); }
-
+  .tile--all { grid-column: span 2; }
   /* Leads: one card per row */
   .grid--leads { display: flex; flex-direction: column; gap: 8px; }
   .lead { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; padding: 1rem 1.25rem; border-radius: 16px; }

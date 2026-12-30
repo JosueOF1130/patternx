@@ -9,7 +9,7 @@ import { useIsAdmin } from "../auth/AdminOnly";
 import "../styles/bento.css";
 
 type Filter = "all" | LeadStatus;
-const FILTERS: Filter[] = ["all", "new", "contacted", "info", "won", "lost"];
+const FILTERS: Filter[] = ["all", "won", "lost", "new", "noanswer", "contacted", "info"];
 
 export default function Leads() {
   const isAdmin = useIsAdmin();
@@ -68,16 +68,7 @@ export default function Leads() {
           </div>
         </header>
 
-        <label className="card card--search">
-          <MagnifyingGlassIcon size={20} aria-hidden="true" />
-          <input
-            type="search"
-            placeholder="Search business, city, or phone"
-            aria-label="Search leads"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
+        
 
         
 
@@ -99,6 +90,21 @@ export default function Leads() {
       </div>
 
       <div>
+        <label className="card card--search">
+          <MagnifyingGlassIcon size={20} aria-hidden="true" />
+          <input
+            type="search"
+            placeholder="Search business, city, or phone"
+            aria-label="Search leads"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+
+      <div>
+
+        
         {/* Admin-only member selector */}
         {isAdmin && (
           <label className="card card--search">
